@@ -1653,5 +1653,64 @@ renderCart();
 });
 </script>
 
+<style id="elol-motion">
+/* ===== motion upgrades — existing elements only (2026-12-31) ===== */
+
+/* 4 — the active tab is a pill that travels between tabs and stretches as it goes */
+.category-tabs{position:relative}
+.category-tabs .tab{position:relative;z-index:1;background:transparent;transition:color .28s ease,border-color .28s ease}
+.category-tabs .tab.active{background:transparent;color:#17130d;border-color:transparent}
+.category-tabs::before{content:"";position:absolute;top:0;left:0;height:100%;width:var(--tabw,0px);z-index:0;pointer-events:none;
+  transform:translateX(var(--tabx,0px));background:var(--accent);border-radius:9px;opacity:0;
+  transition:transform .46s cubic-bezier(.2,.92,.24,1),width .46s cubic-bezier(.3,1.55,.44,1),opacity .25s ease}
+.category-tabs.has-pill::before{opacity:1}
+
+/* 7 — the mobile menu opens out of the button that was tapped */
+@media (max-width:850px){
+  .nav-links.show{animation:elolMenuGrow .44s cubic-bezier(.18,.9,.24,1.03) both;transform-origin:calc(100% - 46px) 0}
+  @keyframes elolMenuGrow{
+    0%{opacity:0;transform:scale(.88,.58) translateY(-10px);clip-path:inset(0 0 100% 0)}
+    55%{opacity:1}
+    100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}
+  }
+}
+@media (prefers-reduced-motion: reduce){
+  .category-tabs::before,.category-tabs .tab{transition:none}
+  .nav-links.show{animation:none}
+}
+</style>
+<script id="elol-motion-js">
+(function(){
+  if (window.__elolMotion) return; window.__elolMotion = true;
+  var box = document.getElementById('categoryTabs');
+  if (!box) return;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function place(animate){
+    var on = box.querySelector('.tab.active');
+    if (!on) return;
+    if (!animate) {
+      var prev = box.style.transition;
+      box.style.setProperty('--tabx', on.offsetLeft + 'px');
+      box.style.setProperty('--tabw', on.offsetWidth + 'px');
+      box.classList.add('has-pill');
+      return;
+    }
+    box.style.setProperty('--tabx', on.offsetLeft + 'px');
+    box.style.setProperty('--tabw', on.offsetWidth + 'px');
+    box.classList.add('has-pill');
+  }
+
+  place(false);
+  addEventListener('load', function(){ place(false) });
+  addEventListener('resize', function(){ place(false) });
+
+  box.addEventListener('click', function(e){
+    var tab = e.target.closest('.tab');
+    if (!tab) return;
+    requestAnimationFrame(function(){ place(true) });
+  }, true);
+})();
+</script>
 </body>
 </html>
