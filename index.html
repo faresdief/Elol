@@ -1678,6 +1678,16 @@ renderCart();
   .category-tabs::before,.category-tabs .tab{transition:none}
   .nav-links.show{animation:none}
 }
+
+/* ===== motion (from the reel) ===== */
+@keyframes xCurtainUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes xCurtainDown{from{transform:translateY(0)}to{transform:translateY(-100%)}}
+#curtain{position:fixed;inset:0;z-index:9999;background:#10100f;transform:translateY(100%);pointer-events:none}
+#curtain.run{animation:xCurtainUp .28s cubic-bezier(.4,0,.2,1) forwards}
+#curtain.out{animation:xCurtainDown .3s cubic-bezier(.4,0,.2,1) forwards}
+button:active,.btn:active{transform:scale(.96)}
+.btn,button{transition:transform .25s cubic-bezier(.22,.61,.36,1)}
+@media(prefers-reduced-motion:reduce){#curtain{display:none}button,.btn{transition:none}}
 </style>
 <script id="elol-motion-js">
 (function(){
@@ -1709,6 +1719,21 @@ renderCart();
     var tab = e.target.closest('.tab');
     if (!tab) return;
     requestAnimationFrame(function(){ place(true) });
+  }, true);
+})();
+</script>
+<script>
+(function(){
+  var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var c=document.createElement('div'); c.id='curtain'; c.setAttribute('aria-hidden','true'); document.body.appendChild(c);
+  function curtain(cb){ if(rm){cb();return;} c.classList.remove('out'); c.classList.add('run');
+    setTimeout(function(){ cb(); c.classList.remove('run'); c.classList.add('out'); setTimeout(function(){c.classList.remove('out')},320); },290); }
+  var busy=false;
+  document.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('a[href="#cart"]') : null;
+    if(!t || busy || rm) return;
+    e.preventDefault(); e.stopPropagation();
+    curtain(function(){ busy=true; t.dispatchEvent(new MouseEvent('click',{bubbles:true})); busy=false; });
   }, true);
 })();
 </script>
